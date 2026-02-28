@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ================= GLOBAL ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#e9d5ff,#ffd6e7);
+  padding:20px;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* Floating blobs */
+body::before, body::after{
+  content:'';
+  position:absolute;
+  width:300px;
+  height:300px;
+  background:rgba(255,255,255,0.3);
+  border-radius:50%;
+  filter:blur(80px);
+  animation:float 8s infinite alternate ease-in-out;
+}
+body::before{ top:-100px; left:-100px; }
+body::after{ bottom:-100px; right:-100px; }
+
+@keyframes float{
+  from{ transform:translateY(0); }
+  to{ transform:translateY(40px); }
+}
+
+/* Card */
+.card{
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(15px);
+  border-radius:25px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom:25px;
+  animation:fadeIn 0.8s ease;
+}
+
+@keyframes fadeIn{
+  from{ opacity:0; transform:translateY(20px);}
+  to{ opacity:1; transform:translateY(0);}
+}
+
+h2{
+  margin-bottom:15px;
+}
+
+input, select{
+  padding:10px;
+  border-radius:20px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:30px;
+  background:#d8b4fe;
+  cursor:pointer;
+  transition:0.2s;
+}
+button:hover{ transform:translateY(-3px); }
+button:active{ transform:scale(0.95); }
+
+/* ================= QUOTE ================= */
+.quote{
+  text-align:center;
+  margin-bottom:20px;
+  font-style:italic;
+}
+
+/* ================= TASKS ================= */
+.task{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px;
+  margin-top:10px;
+  border-radius:20px;
+  background:white;
+  transition:0.3s;
+}
+.task:hover{ transform:translateY(-3px); }
+
+.task.completed{
+  opacity:0.6;
+  text-decoration:line-through;
+}
+
+.priority{
+  padding:3px 8px;
+  border-radius:20px;
+  font-size:12px;
+}
+.low{ background:#bbf7d0; }
+.medium{ background:#fde68a; }
+.high{ background:#fecaca; }
+
+.progress-bar{
+  height:8px;
+  background:#eee;
+  border-radius:10px;
+  margin-top:10px;
+}
+.progress-fill{
+  height:100%;
+  background:#d8b4fe;
+  border-radius:10px;
+  width:0%;
+  transition:0.5s;
+}
+
+/* ================= GOALS ================= */
+.goal{
+  background:white;
+  padding:15px;
+  border-radius:20px;
+  margin-top:15px;
+  position:relative;
+}
+
+.circle{
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background:conic-gradient(#d8b4fe 0%, #eee 0%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:auto;
+}
+
+.circle span{
+  font-size:14px;
+}
+
+.badge{
+  color:green;
+  font-weight:600;
+  margin-top:5px;
+  text-align:center;
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  top:0;
+  left:50%;
+  font-size:20px;
+  animation:confetti 1s ease forwards;
+}
+@keyframes confetti{
+  from{ transform:translateY(0); opacity:1;}
+  to{ transform:translateY(200px); opacity:0;}
+}
+
+.empty{
+  text-align:center;
+  margin-top:10px;
+  opacity:0.7;
+}
+
+.score{
+  margin-top:10px;
+  font-weight:500;
+}
+</style>
+</head>
+<body>
+
+<div class="quote" id="quote"></div>
+
+<!-- ================= TO DO SECTION ================= -->
+<div class="card">
+  <h2>📅 Daily To-Do</h2>
+
+  <input type="text" id="taskInput" placeholder="Add your task">
+  <select id="priority">
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+  </select>
+  <button onclick="addTask()">Add</button>
+
+  <div id="taskList"></div>
+  <div class="empty" id="taskEmpty"></div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="score" id="score"></div>
+</div>
+
+<!-- ================= GOALS SECTION ================= -->
+<div class="card">
+  <h2>🎯 Goals to Achieve</h2>
+
+  <input type="text" id="goalTitle" placeholder="Goal Title">
+  <input type="text" id="goalDesc" placeholder="Short Description">
+  <input type="date" id="goalDate">
+  <button onclick="addGoal()">Add Goal</button>
+
+  <div id="goalList"></div>
+  <div class="empty" id="goalEmpty"></div>
+</div>
+
+<script>
+/* ================= MOTIVATIONAL QUOTE ================= */
+const quotes=[
+"Small steps daily 🌷",
+"You are growing every day 🌸",
+"Consistency builds magic ✨",
+"One task at a time 💖"
+];
+document.getElementById("quote").innerText=quotes[Math.floor(Math.random()*quotes.length)];
+
+/* ================= STORAGE ================= */
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+let goals=JSON.parse(localStorage.getItem("goals"))||[];
+
+/* ================= TASKS ================= */
+function addTask(){
+  const text=document.getElementById("taskInput").value;
+  const priority=document.getElementById("priority").value;
+  if(!text) return;
+
+  tasks.push({text,priority,done:false});
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+  document.getElementById("taskInput").value="";
+  renderTasks();
+}
+
+function renderTasks(){
+  const list=document.getElementById("taskList");
+  list.innerHTML="";
+  if(tasks.length===0){
+    document.getElementById("taskEmpty").innerText="Your day is waiting 🌸 Add your first task.";
+  } else {
+    document.getElementById("taskEmpty").innerText="";
+  }
+
+  tasks.sort((a,b)=>a.done-b.done);
+
+  tasks.forEach((t,i)=>{
+    const div=document.createElement("div");
+    div.className="task"+(t.done?" completed":"");
+    div.innerHTML=`
+      <div>
+        <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})">
+        ${t.text}
+        <span class="priority ${t.priority}">${t.priority}</span>
+      </div>
+      <span onclick="deleteTask(${i})" style="cursor:pointer;">🗑️</span>
+    `;
+    list.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function toggleTask(i){
+  tasks[i].done=!tasks[i].done;
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+  renderTasks();
+}
+
+function deleteTask(i){
+  tasks.splice(i,1);
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+  renderTasks();
+}
+
+function updateProgress(){
+  const total=tasks.length;
+  const completed=tasks.filter(t=>t.done).length;
+  const percent= total? Math.round((completed/total)*100):0;
+
+  document.getElementById("progressFill").style.width=percent+"%";
+
+  let message="";
+  if(percent<40) message="You're building consistency 🌷";
+  else if(percent>70) message="You're unstoppable today 🔥";
+  else message="Keep going 💖";
+
+  document.getElementById("score").innerText=`${completed}/${total} completed • ${percent}% • ${message}`;
+}
+
+/* ================= GOALS ================= */
+function addGoal(){
+  const title=document.getElementById("goalTitle").value;
+  const desc=document.getElementById("goalDesc").value;
+  const date=document.getElementById("goalDate").value;
+  if(!title) return;
+
+  goals.push({title,desc,date,progress:0});
+  localStorage.setItem("goals",JSON.stringify(goals));
+  renderGoals();
+}
+
+function renderGoals(){
+  const list=document.getElementById("goalList");
+  list.innerHTML="";
+  if(goals.length===0){
+    document.getElementById("goalEmpty").innerText="Dream big. Start small. Add your first goal ✨";
+  } else {
+    document.getElementById("goalEmpty").innerText="";
+  }
+
+  goals.forEach((g,i)=>{
+    const div=document.createElement("div");
+    div.className="goal";
+    div.innerHTML=`
+      <h4>${g.title}</h4>
+      <p>${g.desc}</p>
+      <small>Target: ${g.date}</small>
+      <div class="circle" id="circle${i}">
+        <span>${g.progress}%</span>
+      </div>
+      <input type="range" min="0" max="100" value="${g.progress}" 
+      onchange="updateGoal(${i},this.value)">
+      <span onclick="deleteGoal(${i})" style="cursor:pointer;">🗑️</span>
+      ${g.progress==100?'<div class="badge">Goal Achieved 🎉</div>':''}
+    `;
+    list.appendChild(div);
+
+    updateCircle(i,g.progress);
+  });
+}
+
+function updateGoal(i,val){
+  goals[i].progress=val;
+  localStorage.setItem("goals",JSON.stringify(goals));
+  renderGoals();
+
+  if(val==100){
+    showConfetti();
+  }
+}
+
+function updateCircle(i,percent){
+  const circle=document.getElementById("circle"+i);
+  circle.style.background=`conic-gradient(#d8b4fe ${percent}%, #eee ${percent}%)`;
+}
+
+function deleteGoal(i){
+  goals.splice(i,1);
+  localStorage.setItem("goals",JSON.stringify(goals));
+  renderGoals();
+}
+
+/* ================= CONFETTI ================= */
+function showConfetti(){
+  const c=document.createElement("div");
+  c.className="confetti";
+  c.innerText="🎉";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),1000);
+}
+
+/* ================= INIT ================= */
+renderTasks();
+renderGoals();
+</script>
+
+</body>
+</html>

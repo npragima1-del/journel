@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Profile</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#e9d5ff,#ffd6e7);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* Floating soft blobs */
+body::before, body::after{
+  content:'';
+  position:absolute;
+  width:300px;
+  height:300px;
+  background:rgba(255,255,255,0.4);
+  border-radius:50%;
+  filter:blur(90px);
+  animation:float 8s infinite alternate ease-in-out;
+}
+
+body::before{ top:-100px; left:-100px; }
+body::after{ bottom:-100px; right:-100px; }
+
+@keyframes float{
+  from{ transform:translateY(0); }
+  to{ transform:translateY(40px); }
+}
+
+/* Floating doodles */
+.doodle{
+  position:absolute;
+  font-size:20px;
+  opacity:0.6;
+  animation:floatDoodle 6s infinite alternate ease-in-out;
+}
+
+@keyframes floatDoodle{
+  from{ transform:translateY(0px); }
+  to{ transform:translateY(20px); }
+}
+
+/* Glass card */
+.card{
+  width:95%;
+  max-width:420px;
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(15px);
+  padding:30px;
+  border-radius:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  text-align:center;
+  animation:fadeIn 0.8s ease forwards;
+}
+
+@keyframes fadeIn{
+  from{ opacity:0; transform:translateY(20px);}
+  to{ opacity:1; transform:translateY(0);}
+}
+
+.profile-pic{
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  object-fit:cover;
+  margin-bottom:15px;
+  border:4px solid white;
+  cursor:pointer;
+  transition:0.3s;
+}
+.profile-pic:hover{ transform:scale(1.05); }
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:15px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+textarea{ resize:none; }
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:30px;
+  background:#d8b4fe;
+  margin-top:15px;
+  cursor:pointer;
+  transition:0.2s;
+}
+button:hover{ transform:translateY(-3px); }
+button:active{ transform:scale(0.95); }
+
+.subtitle{
+  margin-top:10px;
+  font-size:14px;
+  opacity:0.7;
+}
+
+/* Settings button */
+.settings-btn{
+  position:absolute;
+  top:20px;
+  right:20px;
+  font-size:22px;
+  cursor:pointer;
+}
+
+/* Side panel */
+.side-panel{
+  position:fixed;
+  top:0;
+  right:-320px;
+  width:300px;
+  height:100%;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(10px);
+  box-shadow:-5px 0 20px rgba(0,0,0,0.1);
+  padding:25px;
+  transition:0.4s ease;
+  overflow-y:auto;
+  z-index:1000;
+}
+
+.side-panel.active{
+  right:0;
+}
+
+.side-panel h3{
+  margin-top:20px;
+  margin-bottom:10px;
+}
+
+/* Overlay */
+#overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.25);
+  backdrop-filter:blur(4px);
+  opacity:0;
+  visibility:hidden;
+  transition:0.3s;
+  z-index:900;
+}
+
+#overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+/* Welcome */
+#welcomeScreen{
+  display:none;
+}
+
+/* Password strength */
+.strength{
+  height:6px;
+  border-radius:5px;
+  margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating doodles -->
+<div class="doodle" style="top:10%;left:10%;">💖</div>
+<div class="doodle" style="top:70%;left:15%;">✨</div>
+<div class="doodle" style="top:30%;right:10%;">🌸</div>
+
+<div class="settings-btn" onclick="openPanel()">⚙️</div>
+
+<!-- Profile Card -->
+<div class="card" id="profileCard">
+  <h2 id="displayUsername"></h2>
+  <p id="displayBio"></p>
+  <p><strong>Email:</strong> <span id="displayEmail"></span></p>
+  <p><strong>Phone:</strong> <span id="displayPhone"></span></p>
+  <button onclick="editProfile()">Edit Profile</button>
+  <p class="subtitle">Your safe space, your story 💖</p>
+</div>
+
+<!-- Welcome Screen -->
+<div class="card" id="welcomeScreen">
+  <h2>Welcome to your digital diary 🌸</h2>
+  <input type="text" id="newUsername" placeholder="Username">
+  <input type="email" id="newEmail" placeholder="Email">
+  <input type="password" id="newPassword" placeholder="Password" oninput="checkStrength(this.value)">
+  <div class="strength" id="strengthBar"></div>
+  <button onclick="createAccount()">Create Account</button>
+</div>
+
+<!-- Overlay -->
+<div id="overlay" onclick="closePanel()"></div>
+
+<!-- Side Panel -->
+<div class="side-panel" id="sidePanel">
+  <div style="text-align:right;">
+    <span style="cursor:pointer;font-size:20px;" onclick="closePanel()">✖</span>
+  </div>
+
+  <h3>🔐 Account Settings</h3>
+  <button>Change Email</button>
+  <button>Change Password</button>
+  <button>Reset Password</button>
+
+  <h3>👩‍💻 Account Management</h3>
+  <button onclick="createNewAccount()">Create New Account</button>
+  <button onclick="switchAccount()">Switch Account</button>
+  <button onclick="logout()">Log Out</button>
+  <button onclick="deleteAccount()">Delete Account</button>
+
+  <h3>📊 Personal Stats</h3>
+  <p id="stats"></p>
+</div>
+
+<script>
+console.log("asjd");
+
+let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+let current = JSON.parse(localStorage.getItem("currentUser"));
+const profileCard = document.getElementById("profileCard");
+const welcomeScreen = document.getElementById("welcomeScreen");
+console.log(current)
+console.log(accounts)
+
+if(!current){
+  profileCard.style.display="none";
+  welcomeScreen.style.display="block";
+}else{
+  loadProfile();
+}
+
+function createAccount(){
+  const username = document.getElementById("newUsername").value;
+  const email = document.getElementById("newEmail").value;
+  const password = document.getElementById("newPassword").value;
+
+  if(!validateEmail(email)){
+    alert("Enter valid email");
+    return;
+  }
+
+  const newAcc = {
+    username,email,password,
+    bio:"Write something about yourself...",
+    phone:"Not added",
+    journals:0,
+    mood:"Happy",
+    memberSince:new Date().toLocaleDateString()
+  };
+
+  accounts.push(newAcc);
+  localStorage.setItem("accounts",JSON.stringify(accounts));
+  localStorage.setItem("currentUser",JSON.stringify(newAcc));
+  location.reload();
+}
+
+function loadProfile(){
+  document.getElementById("displayUsername").innerText=current.username;
+  document.getElementById("displayBio").innerText=current.bio;
+  document.getElementById("displayEmail").innerText=current.email;
+  document.getElementById("displayPhone").innerText=current.phone;
+  document.getElementById("stats").innerHTML=
+    "Total Journals: "+current.journals+
+    "<br>Most Used Mood: "+current.mood+
+    "<br>Member Since: "+current.memberSince;
+}
+
+function editProfile(){
+  profileCard.innerHTML=`
+    <input id="editUsername" value="${current.username}">
+    <textarea id="editBio">${current.bio}</textarea>
+    <input id="editPhone" value="${current.phone}">
+    <button onclick="saveProfile()">Save</button>
+    <button onclick="location.reload()">Cancel</button>
+  `;
+}
+
+function saveProfile(){
+  current.username=document.getElementById("editUsername").value;
+  current.bio=document.getElementById("editBio").value;
+  current.phone=document.getElementById("editPhone").value;
+
+  localStorage.setItem("currentUser",JSON.stringify(current));
+  location.reload();
+}
+
+/* PANEL FIX */
+function openPanel(){
+  document.getElementById("sidePanel").classList.add("active");
+  document.getElementById("overlay").classList.add("active");
+}
+
+function closePanel(){
+  document.getElementById("sidePanel").classList.remove("active");
+  document.getElementById("overlay").classList.remove("active");
+}
+
+function validateEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function checkStrength(password){
+  const bar=document.getElementById("strengthBar");
+  let strength=password.length;
+  bar.style.width=strength*10+"%";
+  bar.style.background=strength>8?"green":strength>5?"orange":"red";
+}
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  location.reload();
+}
+
+function deleteAccount(){
+  if(confirm("Are you sure?")){
+    accounts=accounts.filter(a=>a.email!==current.email);
+    localStorage.setItem("accounts",JSON.stringify(accounts));
+    logout();
+  }
+}
+
+function createNewAccount(){
+  localStorage.removeItem("currentUser");
+  location.reload();
+}
+
+function switchAccount(){
+  const email=prompt("Enter account email:");
+  const found=accounts.find(a=>a.email===email);
+  if(found){
+    localStorage.setItem("currentUser",JSON.stringify(found));
+    location.reload();
+  }else{
+    alert("Account not found");
+  }
+}
+</script>
+</body>
+</html>

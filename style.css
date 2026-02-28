@@ -1,0 +1,127 @@
+/* =========================
+   Mirror Login Page Styles
+========================= */
+
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Background */
+body {
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #e6d6ff, #ffd6ec, #d6f0ff);
+    overflow: hidden;
+}
+
+/* Floating fade animation */
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Center Card */
+.login-card {
+    background: rgba(255, 255, 255, 0.95);
+    width: 90%;
+    max-width: 360px;
+    padding: 35px 25px;
+    border-radius: 30px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    animation: fadeInUp 1s ease forwards;
+}
+
+/* App Name */
+.app-name {
+    font-weight: 600;
+    font-size: 22px;
+    background: linear-gradient(135deg, #c8b6ff, #ffb3d9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+}
+
+/* Subtitle */
+.subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 25px;
+}
+
+/* Input Fields */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 20px;
+    background: #f3f0ff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+/* Input focus glow */
+input:focus {
+    background: #ebe6ff;
+    box-shadow: 0 0 0 3px rgba(200, 182, 255, 0.3);
+}
+
+/* Login Button */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(135deg, #c8b6ff, #ffb3d9);
+    transition: all 0.3s ease;
+}
+
+/* Button hover */
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    opacity: 0.95;
+}
+
+/* Error Message */
+.error {
+    font-size: 13px;
+    color: #ff6b81;
+    margin-bottom: 10px;
+}
+
+/* Signup Text */
+.signup-text {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #777;
+}
+
+.signup-text span {
+    color: #6c63ff;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.signup-text span:hover {
+    opacity: 0.7;
+}

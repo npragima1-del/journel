@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Home</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e6d6ff, #ffd6ec, #d6f0ff);
+    min-height: 100vh;
+    padding: 20px;
+    padding-bottom: 90px;
+}
+
+/* ================= WELCOME SECTION ================= */
+.welcome {
+    margin-bottom: 20px;
+}
+
+.welcome h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.quote {
+    font-size: 13px;
+    color: #666;
+    margin-top: 6px;
+    font-style: italic;
+}
+
+/* ================= EVENTS CARD ================= */
+.events-card {
+    background: white;
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+.events-card h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+input[type="date"], input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 15px;
+    border: none;
+    background: #f3f0ff;
+    margin-bottom: 10px;
+    font-family: 'Poppins';
+}
+
+.add-event-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(135deg, #c8b6ff, #ffb3d9);
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.event-list {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #555;
+}
+
+/* ================= JOURNAL CARD ================= */
+.journal-card {
+    background: white;
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.journal-header {
+    background: linear-gradient(135deg, #ffb3d9, #c8b6ff);
+    padding: 15px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.moods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.mood-btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #f3f0ff;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.mood-btn.active {
+    background: #c8b6ff;
+    color: white;
+}
+
+textarea {
+    width: 100%;
+    border-radius: 18px;
+    border: none;
+    background: #f3f0ff;
+    padding: 12px;
+    resize: none;
+    height: 90px;
+    font-family: 'Poppins';
+    margin-bottom: 15px;
+}
+
+.save-btn {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    border-radius: 25px;
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(135deg, #c8b6ff, #ffb3d9);
+}
+
+.success-msg {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6c63ff;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+/* ================= BOTTOM NAV ================= */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.08);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+}
+
+.nav-item {
+    font-size: 12px;
+    color: #777;
+}
+
+.nav-item.active {
+    color: #6c63ff;
+    font-weight: 500;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========== WELCOME SECTION ========== -->
+<div class="welcome">
+    <h2 id="welcomeText">Welcome!</h2>
+    <p class="quote" id="dailyQuote"></p>
+</div>
+
+<!-- ========== EVENTS SECTION ========== -->
+<div class="events-card">
+    <h3>📅 Upcoming Events</h3>
+
+    <input type="date" id="eventDate">
+    <input type="text" id="eventText" placeholder="Enter event title...">
+    <button class="add-event-btn" id="addEventBtn">Add Event</button>
+
+    <div class="event-list" id="eventList"></div>
+</div>
+
+<!-- ========== JOURNAL SECTION ========== -->
+<div class="journal-card">
+
+    <div class="journal-header">
+        <h3>Daily Journal ☀️</h3>
+        <p style="font-size:12px;">How are you feeling today?</p>
+    </div>
+
+    <div class="moods">
+        <button class="mood-btn">😊 Great</button>
+        <button class="mood-btn">🙂 Good</button>
+        <button class="mood-btn">😐 Okay</button>
+        <button class="mood-btn">😔 Not Great</button>
+        <button class="mood-btn">😢 Bad</button>
+    </div>
+
+    <textarea id="journalText" placeholder="Write about your day..."></textarea>
+
+    <button class="save-btn" id="saveBtn">Save Entry</button>
+
+    <div class="success-msg" id="successMsg">
+        🌸 Journal Saved Successfully!
+    </div>
+
+</div>
+
+<!-- ========== BOTTOM NAV ========== -->
+<div class="bottom-nav">
+    <a href="home.html" class="nav-item active">Home</a>
+    <a href="journal.html" class="nav-item">Journals</a>
+    <a href="planner.html" class="nav-item">Planner</a>
+    <a href="profile.html" class="nav-item">Profile</a>
+</div>
+
+<script>
+/* ========= WELCOME + USER NAME ========= */
+const email = localStorage.getItem("moodnestUser");
+const welcomeText = document.getElementById("welcomeText");
+
+if (email) {
+    const username = email.split("@")[0];
+    welcomeText.innerText = "Welcome back, " + username + " 💜";
+} else {
+    welcomeText.innerText = "Welcome 💜";
+}
+
+/* ========= DAILY QUOTES ========= */
+const quotes = [
+    "Small steps every day lead to big change.",
+    "Your feelings are valid.",
+    "You are stronger than you think.",
+    "Progress, not perfection.",
+    "Take it one breath at a time."
+];
+
+const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+document.getElementById("dailyQuote").innerText = randomQuote;
+
+/* ========= MOOD SELECTION ========= */
+let selectedMood = "";
+const moodButtons = document.querySelectorAll(".mood-btn");
+
+moodButtons.forEach(button => {
+    button.addEventListener("click", function() {
+        moodButtons.forEach(btn => btn.classList.remove("active"));
+        this.classList.add("active");
+        selectedMood = this.innerText;
+    });
+});
+
+/* ========= SAVE JOURNAL ========= */
+document.getElementById("saveBtn").addEventListener("click", function() {
+
+    const journalText = document.getElementById("journalText").value;
+
+    if (!selectedMood || journalText.trim() === "") {
+        alert("Please select a mood and write something 💭");
+        return;
+    }
+
+    const entry = {
+        mood: selectedMood,
+        text: journalText,
+        date: new Date().toLocaleString()
+    };
+
+    let entries = JSON.parse(localStorage.getItem("moodnestEntries")) || [];
+    entries.push(entry);
+    localStorage.setItem("moodnestEntries", JSON.stringify(entries));
+
+    const successMsg = document.getElementById("successMsg");
+    successMsg.style.opacity = "1";
+
+    setTimeout(() => {
+        successMsg.style.opacity = "0";
+    }, 2000);
+
+    document.getElementById("journalText").value = "";
+});
+
+/* ========= EVENTS ========= */
+const addEventBtn = document.getElementById("addEventBtn");
+const eventList = document.getElementById("eventList");
+
+addEventBtn.addEventListener("click", function() {
+    const date = document.getElementById("eventDate").value;
+    const text = document.getElementById("eventText").value;
+
+    if (!date || !text) {
+        alert("Please select date and event 💭");
+        return;
+    }
+
+    const eventItem = document.createElement("div");
+    eventItem.innerText = date + " - " + text;
+    eventList.appendChild(eventItem);
+
+    document.getElementById("eventText").value = "";
+});
+</script>
+
+</body>
+</html> 

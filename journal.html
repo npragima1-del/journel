@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Journals</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ================================
+   GLOBAL STYLES
+================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e6d6ff, #ffd6ec);
+    padding: 20px;
+    overflow-x: hidden;
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ================================
+   FLOATING DOODLES
+================================ */
+.doodle {
+    position: fixed;
+    font-size: 20px;
+    opacity: 0.6;
+    animation: float 6s ease-in-out infinite;
+}
+
+.d1 { top: 10%; left: 8%; animation-delay: 0s; }
+.d2 { top: 70%; right: 10%; animation-delay: 2s; }
+.d3 { top: 40%; left: 85%; animation-delay: 4s; }
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* ================================
+   PAGE HEADER
+================================ */
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-weight: 600;
+    font-size: 22px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #666;
+    margin-top: 5px;
+}
+
+/* ================================
+   JOURNAL CARD
+================================ */
+.journal-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.journal-card {
+    background: white;
+    border-radius: 25px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transform: translateY(20px);
+    opacity: 0;
+    animation: slideUp 0.6s forwards;
+    transition: 0.3s ease;
+}
+
+.journal-card:hover {
+    transform: translateY(-5px);
+}
+
+@keyframes slideUp {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.mood {
+    font-size: 28px;
+}
+
+.date {
+    font-size: 11px;
+    color: #888;
+    margin: 5px 0 8px 0;
+}
+
+.preview {
+    font-size: 13px;
+    color: #444;
+}
+
+/* ================================
+   EMPTY STATE
+================================ */
+.empty-state {
+    text-align: center;
+    margin-top: 60px;
+    color: #777;
+    font-size: 14px;
+}
+
+/* ================================
+   MODAL
+================================ */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+}
+
+.modal.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 25px;
+    padding: 20px;
+    animation: scaleIn 0.3s ease;
+    position: relative;
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.close-btn {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 18px;
+    cursor: pointer;
+    color: #999;
+}
+
+.full-mood {
+    font-size: 30px;
+}
+
+.full-date {
+    font-size: 12px;
+    color: #888;
+    margin: 6px 0 12px 0;
+}
+
+.full-text {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Floating doodles -->
+<div class="doodle d1">✨</div>
+<div class="doodle d2">💖</div>
+<div class="doodle d3">🌸</div>
+
+<!-- Header -->
+<div class="header">
+    <h1>Your Journal Memories 🌷</h1>
+    <p>A safe space for your thoughts</p>
+</div>
+
+<!-- Journal Entries Container -->
+<div class="journal-container" id="journalContainer"></div>
+
+<!-- Empty State -->
+<div class="empty-state" id="emptyState" style="display:none;">
+    No memories yet 🌷<br>
+    Start writing your story.
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close-btn" id="closeModal">✖</span>
+        <div class="full-mood" id="modalMood"></div>
+        <div class="full-date" id="modalDate"></div>
+        <div class="full-text" id="modalText"></div>
+    </div>
+</div>
+
+<script>
+/* ================================
+   LOAD JOURNAL ENTRIES
+================================ */
+
+const container = document.getElementById("journalContainer");
+const emptyState = document.getElementById("emptyState");
+
+let entries = JSON.parse(localStorage.getItem("moodnestEntries")) || [];
+
+/* Sort latest first */
+entries = entries.reverse();
+
+if (entries.length === 0) {
+    emptyState.style.display = "block";
+} else {
+    entries.forEach((entry, index) => {
+
+        const card = document.createElement("div");
+        card.classList.add("journal-card");
+        card.style.animationDelay = index * 0.1 + "s";
+
+        const previewText =
+            entry.text.length > 120
+            ? entry.text.substring(0, 120) + "..."
+            : entry.text;
+
+        card.innerHTML = `
+            <div class="mood">${entry.mood}</div>
+            <div class="date">${entry.date}</div>
+            <div class="preview">${previewText}</div>
+        `;
+
+        /* Click to open modal */
+        card.addEventListener("click", () => openModal(entry));
+
+        container.appendChild(card);
+    });
+}
+
+/* ================================
+   MODAL LOGIC
+================================ */
+
+const modal = document.getElementById("modal");
+const closeModalBtn = document.getElementById("closeModal");
+
+function openModal(entry) {
+    document.getElementById("modalMood").innerText = entry.mood;
+    document.getElementById("modalDate").innerText = entry.date;
+    document.getElementById("modalText").innerText = entry.text;
+    modal.classList.add("active");
+}
+
+closeModalBtn.addEventListener("click", () => {
+    modal.classList.remove("active");
+});
+
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+        modal.classList.remove("active");
+    }
+});
+</script>
+
+</body>
+</html>
